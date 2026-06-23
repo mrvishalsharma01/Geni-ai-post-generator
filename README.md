@@ -77,8 +77,3 @@ python preprocess.py
 streamlit run main.py
 ```
 
----
-
-## 📄 License & Attribution
-Copyright (C) Codebasics Inc. All rights reserved.
-Licensed under the MIT License. Commercial use of this software is strictly prohibited without prior written permission from the author.
