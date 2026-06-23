@@ -11,11 +11,25 @@ class FewShotPosts:
     def load_posts(self, file_path):
         with open(file_path, encoding="utf-8") as f:
             posts = json.load(f)
+            posts = self.sanitize_data(posts)
             self.df = pd.json_normalize(posts)
             self.df['length'] = self.df['line_count'].apply(self.categorize_length)
             # collect unique tags
             all_tags = self.df['tags'].apply(lambda x: x).sum()
             self.unique_tags = list(set(all_tags))
+
+    def sanitize_data(self, data):
+        if isinstance(data, dict):
+            return {k: self.sanitize_data(v) for k, v in data.items()}
+        elif isinstance(data, list):
+            return [self.sanitize_data(item) for item in data]
+        elif isinstance(data, str):
+            try:
+                # Encode with surrogatepass to handle surrogate pairs, then decode with ignore for safety
+                return data.encode('utf-16', 'surrogatepass').decode('utf-16', 'ignore')
+            except Exception:
+                return data
+        return data
 
     def get_filtered_posts(self, length, language, tag):
         df_filtered = self.df[
